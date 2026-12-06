@@ -1,0 +1,26 @@
+# Secrets : jamais dans le dépôt
+.env
+*.env
+!.env.example
+credentials*.json
+*service-account*.json
+*-sa.json
+client_secret*.json
+*.pem
+*.key
+
+# Obsidian : réglages personnels et espace de travail
+coffre/.obsidian/workspace*
+coffre/.obsidian/cache
+coffre/.trash/
+
+# Données locales de n8n et de Hermes (contiennent les credentials chiffrés)
+.n8n/
+n8n-data/
+.hermes/
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

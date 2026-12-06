@@ -1,0 +1,162 @@
+{
+  "name": "Veille 2 — Export du lundi",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "15d02a6d-20ea-5413-9b93-c9fa5e487ffe",
+      "name": "Chaque lundi a 7 h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9693fb7e-c9c0-5674-b1e0-66fc770b8ac8",
+      "name": "Lancer a la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.REGISTRE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "registre",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "58d262d5-0fa7-53bb-9e83-8dc387958f0d",
+      "name": "Lire le registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        380
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "REMPLACER",
+          "name": "Compte de service Google (registre)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Export du lundi : les éléments « retenu » publiés pendant les 7 jours précédents.\n// Sortie : un seul item, avec le fichier JSON en binaire (propriété « data »), prêt pour le nœud d'écriture.\nconst lundi = new Date();\nconst jour = (d) => d.toISOString().slice(0, 10);\nconst debut = new Date(lundi.getTime() - 7 * 86400000);\nconst lignes = $input.all().map(i => i.json);\nconst retenus = lignes\n  .filter(l => String(l.decision || \"\").trim().toLowerCase() === \"retenu\")\n  .filter(l => l.date >= jour(debut) && l.date < jour(lundi))\n  .map(l => ({\n    date: l.date, source: l.source, titre: l.titre, lien: l.lien,\n    categorie_ia: l.categorie_ia, score: Number(l.score) || null, commentaire: l.commentaire || \"\",\n  }))\n  .sort((a, b) => (b.score || 0) - (a.score || 0));\nconst contenu = {\n  semaine: jour(lundi),\n  periode: { du: jour(debut), au: jour(new Date(lundi.getTime() - 86400000)) },\n  genere_le: new Date().toISOString(),\n  nb_elements: retenus.length,\n  nb_urgents: retenus.filter(r => r.categorie_ia === \"urgent\").length,\n  elements: retenus,\n};\nconst nom = `semaine-${jour(lundi)}.json`;\nconst binaire = await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(contenu, null, 2), \"utf8\"), nom, \"application/json\");\nreturn [{ json: { nom, nb_elements: contenu.nb_elements }, binary: { data: binaire } }];\n"
+      },
+      "id": "490ad367-03a0-5dea-bbce-e877e8afd356",
+      "name": "Retenus de la semaine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/veille/veille/{{ $json.nom }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "95671dd2-b609-5ea3-8e86-e4d9fad5b758",
+      "name": "Ecrire veille/semaine-AAAA-MM-JJ.json",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        720,
+        380
+      ]
+    }
+  ],
+  "connections": {
+    "Chaque lundi a 7 h": {
+      "main": [
+        [
+          {
+            "node": "Lire le registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer a la main": {
+      "main": [
+        [
+          {
+            "node": "Lire le registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le registre": {
+      "main": [
+        [
+          {
+            "node": "Retenus de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retenus de la semaine": {
+      "main": [
+        [
+          {
+            "node": "Ecrire veille/semaine-AAAA-MM-JJ.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Douala",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "veille"
+    },
+    {
+      "name": "export"
+    }
+  ]
+}

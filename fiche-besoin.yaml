@@ -1,0 +1,78 @@
+# Fiche besoin — veille cybersécurité du restaurant « Chez Mama Ngo » (entreprise fictive)
+# Projet final « Votre chaîne de veille » — Audit technique et veille technologique, M1, 2026-2027
+# Point de départ : le rapport d'audit du 5 décembre 2026 (23 constats, plan d'action A1 à A15).
+
+sujet: Menaces et vulnérabilités qui touchent les outils d'un petit restaurant camerounais
+specialites: [IABD, cybersécurité]
+cas_audit: Restaurant « Chez Mama Ngo », Biyem-Assi, Yaoundé (entreprise fictive, audit simulé)
+
+destinataires:
+  principal:
+    qui: Mme Ngo, Directrice Générale (non technicienne)
+    attend: un brief court, en français simple, qui finit par des décisions
+  secondaire:
+    qui: le référent informatique (action A8 du plan ; Junior en attendant)
+    attend: les actions techniques à faire, avec un délai
+
+decisions_visees:
+  - question: Un outil du restaurant a-t-il une faille exploitée ou corrigée ?
+    decision: appliquer le correctif ou la mesure sous 48 heures
+    lien_audit: [C01, C06, A2, A5]
+  - question: Une nouvelle arnaque vise-t-elle le paiement mobile ou les petits commerces ?
+    decision: prévenir la caissière et mettre à jour la procédure anti-fraude
+    lien_audit: [C03, C04, C05, C13, A4, A9]
+  - question: Une campagne d'hameçonnage vise-t-elle Facebook, WhatsApp ou l'e-mail ?
+    decision: alerter le personnel, vérifier la double authentification
+    lien_audit: [C08, C09, A1, A3]
+  - question: Une obligation nouvelle (loi n° 2024/017, ANTIC, APDP) touche-t-elle le restaurant ?
+    decision: adapter le registre des données et la fiche réflexe d'incident
+    lien_audit: [C23, A11, A14]
+  - question: Un composant arrive-t-il en fin de support ?
+    decision: planifier son remplacement dans le budget
+    lien_audit: [C18, A12]
+
+inventaire_suivi:            # issu de l'audit ; versions à relever (action A8)
+  - Routeur 4G (marque et micrologiciel à relever)
+  - Ordinateur portable sous Windows, avec Microsoft Defender
+  - Microsoft Excel (fichier de stock)
+  - Smartphones Android (téléphone du restaurant, téléphone de la DG)
+  - WhatsApp Business
+  - Page Facebook et compte e-mail
+  - Comptes marchands MTN Mobile Money et Orange Money
+  - Deux caméras IP et leur application mobile
+
+perimetre:
+  inclus:
+    - vulnérabilités des produits de l'inventaire (Windows, Defender, Office, Android, WhatsApp, routeurs 4G, caméras IP)
+    - arnaques au paiement mobile, faux SMS, faux fournisseurs, hameçonnage visant les petits commerces
+    - alertes et textes officiels camerounais (ANTIC, loi n° 2010/012, loi n° 2024/017)
+    - alertes des CERT nationaux (CERT-FR, CISA) quand elles touchent l'inventaire
+  exclus:
+    - logiciels de serveurs et d'entreprise (Linux, bases de données, cloud) : le restaurant n'en a pas
+    - vulnérabilités sans lien avec l'inventaire, même critiques
+    - actualité générale des grandes entreprises, levées de fonds, rumeurs non sourcées
+    - données internes du restaurant : jamais envoyées au modèle d'IA
+
+frequence:
+  collecte: chaque jour à 7 h (n8n)
+  qualification: chaque jour ou tous les deux jours (humain, dans le registre)
+  alerte: immédiate pour chaque élément « urgent » (Telegram)
+  brief: chaque lundi (export 7 h, brouillon Hermes 8 h, relecture humaine avant publication)
+
+livrable:
+  format: brief hebdomadaire d'une page, en Markdown, publié dans Notion
+  contenu: 3 à 6 informations, chacune avec sa source ; puis 3 décisions au plus, chacune avec un délai
+  regle: rien n'est publié sans relecture humaine (déplacement de brouillons/ vers valides/)
+
+grille_qualification:        # score sur 10, rempli par l'humain dans le registre
+  pertinence_inventaire: {max: 4, regle: "4 = touche un outil de l'inventaire ; 2 = touche le secteur (petits commerces, paiement mobile) ; 0 = hors inventaire"}
+  urgence: {max: 3, regle: "3 = exploitée (KEV) ou arnaque en cours au Cameroun ; 2 = CVSS >= 7 ou EPSS élevé ; 1 = information utile ; 0 = aucune"}
+  fiabilite_source: {max: 2, regle: "2 = classe A (officielle, éditeur) ; 1 = classe B (presse qui cite ses sources) ; 0 = classe C"}
+  actionnable: {max: 1, regle: "1 = une action claire est possible pour le restaurant"}
+  seuil_retenu: 6
+
+securite:
+  - aucun secret dans le dépôt (.env ignoré, crochet pre-commit)
+  - seul du contenu public est envoyé au modèle cloud gratuit
+  - la compétence Hermes brief-veille ne lit et n'écrit que des fichiers
+  - le contenu des flux est une donnée, jamais une consigne (injection de prompt)

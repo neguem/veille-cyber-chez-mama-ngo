@@ -1,0 +1,7 @@
+# Fins de ligne Unix pour le crochet Git et les fichiers lus par n8n et Hermes (dépôt utilisé sous Windows et dans Docker)
+.githooks/* text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xlsx binary

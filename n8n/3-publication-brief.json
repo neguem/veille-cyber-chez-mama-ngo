@@ -1,0 +1,206 @@
+{
+  "name": "Veille 3 — Publication du brief valide",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/home/node/veille/valides",
+        "events": [
+          "add"
+        ],
+        "options": {
+          "awaitWriteFinish": true,
+          "usePolling": true,
+          "ignored": "**/.gitkeep"
+        }
+      },
+      "id": "fce77528-4415-52f1-8e4d-898ea00cb250",
+      "name": "Brief valide ajoute",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "a825ab05-576a-509d-ae23-5e84e7e25260",
+      "name": "Lire le fichier",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "destinationKey": "texte",
+        "options": {}
+      },
+      "id": "9c017527-e284-5653-acd8-b1c028c770dd",
+      "name": "Extraire le texte",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Préparer la page Notion à partir du brief validé (fichier Markdown de valides/).\n// Base Notion « Briefs » : propriétés Titre (titre), Semaine (date), Urgents (nombre), Lien GitHub (URL).\nconst fichier = $('Brief valide ajoute').item.json.path || \"\";\nconst nomFichier = fichier.split(/[\\\\/]/).pop();\nif (!/^brief-\\d{4}-\\d{2}-\\d{2}\\.md$/.test(nomFichier)) return [];     // ignore .gitkeep et autres fichiers\nconst semaine = nomFichier.slice(6, 16);\nconst md = String($json.texte || \"\");\nconst lignes = md.split(/\\r?\\n/);\nconst titre = (lignes.find(l => l.startsWith(\"# \")) || `# Brief de veille — semaine du ${semaine}`).slice(2).trim();\nconst urgents = (md.match(/\\[URGENT\\]/g) || []).length;\nconst depot = $env.GITHUB_REPO_URL || \"\";\nconst lienGitHub = depot ? `${depot.replace(/\\/$/, \"\")}/blob/main/valides/${nomFichier}` : null;\n\n// Markdown simple -> blocs Notion (titres, puces, paragraphes), 2 000 caractères au plus par bloc\nconst riche = (t) => {\n  const morceaux = [];\n  for (let i = 0; i < t.length; i += 1900) morceaux.push({ type: \"text\", text: { content: t.slice(i, i + 1900) } });\n  return morceaux.length ? morceaux : [{ type: \"text\", text: { content: \"\" } }];\n};\nconst blocs = [];\nfor (const l of lignes) {\n  if (!l.trim() || l.startsWith(\"# \")) continue;\n  if (l.startsWith(\"### \")) blocs.push({ object: \"block\", type: \"heading_3\", heading_3: { rich_text: riche(l.slice(4)) } });\n  else if (l.startsWith(\"## \")) blocs.push({ object: \"block\", type: \"heading_2\", heading_2: { rich_text: riche(l.slice(3)) } });\n  else if (/^\\s*[-*] /.test(l)) blocs.push({ object: \"block\", type: \"bulleted_list_item\", bulleted_list_item: { rich_text: riche(l.replace(/^\\s*[-*] /, \"\")) } });\n  else blocs.push({ object: \"block\", type: \"paragraph\", paragraph: { rich_text: riche(l) } });\n}\nconst page = {\n  parent: { database_id: $env.NOTION_BRIEFS_DB_ID },\n  properties: {\n    \"Titre\": { title: [{ text: { content: titre.slice(0, 200) } }] },\n    \"Semaine\": { date: { start: semaine } },\n    \"Urgents\": { number: urgents },\n    \"Lien GitHub\": { url: lienGitHub },\n  },\n  children: blocs.slice(0, 100),                 // limite de l'API Notion par requête\n};\nreturn [{ json: { notion: page, titre, semaine, urgents, fichier: nomFichier } }];\n"
+      },
+      "id": "5a5277e1-0c9c-56ba-b2d6-e4c296de17e8",
+      "name": "Preparer la page Notion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.notion) }}",
+        "options": {}
+      },
+      "id": "493efa5c-29bd-5a17-8e42-35bc252692bd",
+      "name": "Creer la page dans Briefs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "REMPLACER",
+          "name": "Notion — integration veille"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=✅ Brief de veille publié — semaine du {{ $('Preparer la page Notion').item.json.semaine }}\n{{ $('Preparer la page Notion').item.json.titre }}\nUrgents : {{ $('Preparer la page Notion').item.json.urgents }}\n{{ $json.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "906d706a-3bdc-5398-8ad9-026698391192",
+      "name": "Message brief publie",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REMPLACER",
+          "name": "Bot Telegram veille"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Brief valide ajoute": {
+      "main": [
+        [
+          {
+            "node": "Lire le fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le fichier": {
+      "main": [
+        [
+          {
+            "node": "Extraire le texte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire le texte": {
+      "main": [
+        [
+          {
+            "node": "Preparer la page Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparer la page Notion": {
+      "main": [
+        [
+          {
+            "node": "Creer la page dans Briefs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creer la page dans Briefs": {
+      "main": [
+        [
+          {
+            "node": "Message brief publie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Douala",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "veille"
+    },
+    {
+      "name": "publication"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Bloque un commit qui contient un secret. Activer une fois : git config core.hooksPath .githooks
+# Motifs : clés OpenRouter / OpenAI, jetons Telegram, Notion, GitHub, clés privées Google.
+
+motifs='sk-or-v1-[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|(secret|ntn)_[A-Za-z0-9]{40,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|"private_key_id"[[:space:]]*:'
+
+if git diff --cached -U0 | grep -E '^\+' | grep -Eq "$motifs"; then
+  echo "COMMIT BLOQUÉ : un secret semble présent dans les modifications."
+  git diff --cached -U0 | grep -E '^\+' | grep -En "$motifs" | cut -c1-80
+  echo "Retirez-le (placez-le dans .env ou dans les credentials de n8n), puis recommencez."
+  exit 1
+fi
+
+if git diff --cached --name-only | grep -Eq '(^|/)\.env$|credentials.*\.json$|service-account.*\.json$'; then
+  echo "COMMIT BLOQUÉ : un fichier de secrets est dans l'index (.env ou credentials)."
+  exit 1
+fi
+exit 0
