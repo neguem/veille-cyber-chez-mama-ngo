@@ -4,8 +4,36 @@
     "du": "2026-11-30",
     "au": "2026-12-06"
   },
-  "genere_le": "2026-12-07T03:14:15.309Z",
-  "nb_elements": 0,
+  "genere_le": "2026-12-07T04:03:34.756Z",
+  "nb_elements": 3,
   "nb_urgents": 0,
-  "elements": []
+  "elements": [
+    {
+      "date": "2026-12-02",
+      "source": "The Hacker News",
+      "titre": "Google Fixes Android Video Decoder and IMS Flaws That Could Allow RCE Without User Interaction",
+      "lien": "https://thehackernews.com/2026/12/google-fixes-android-video-decoder-and.html",
+      "categorie_ia": "à lire",
+      "score": 8,
+      "commentaire": "Téléphone Android du restaurant : installer la mise à jour de sécurité (C08, A3)"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "The Hacker News",
+      "titre": "New TZRat Android Malware Silently Hijacks Phones and Streams Victims' Screens",
+      "lien": "https://thehackernews.com/2026/12/new-tzrat-android-malware-silently.html",
+      "categorie_ia": "à lire",
+      "score": 8,
+      "commentaire": "Téléphone Android du restaurant (Mobile Money, WhatsApp) : n'installer aucune appli hors Play Store, activer le verrouillage (C08, A3)."
+    },
+    {
+      "date": "2026-12-01",
+      "source": "The Hacker News",
+      "titre": "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures",
+      "lien": "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html",
+      "categorie_ia": "à lire",
+      "score": 7,
+      "commentaire": "PC du restaurant utilisé pour les jeux des enfants (C15) : interdire les téléchargements de jeux et cheats dans la charte (A7)"
+    }
+  ]
 }
