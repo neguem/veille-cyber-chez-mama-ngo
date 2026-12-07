@@ -183,5 +183,37 @@ Dans Google Drive : *Nouveau → Importer* `registre/registre-veille-modele.xlsx
 - Aucun type "Service Account" dans la liste de n8n : utilisation du credential Google API.
 - Erreur "No columns found" : onglet et ID du document à renseigner explicitement.
 
-## Secrets
-clé OpenRouter et JSON dans les credentials n8n, jamais dans le dépôt, rôle du hook pre-commit
+PS C:\Users\COMPUTER STORES\veille-cyber-chez-mama-ngo> git add README.md
+>> git diff --staged
+>> git commit -m "docs(securitelumiere): emplacement des secrets et hook pre-commit"    
+>> git push
+diff --git a/README.md b/README.md
+index f94ca25..e608dcd 100644
+--- a/README.md
++++ b/README.md
+@@ -181,4 +181,7 @@ Dans Google Drive : *Nouveau → Importer* `registre/registre-veille-modele.xlsx
+ 
+ ### Difficultés rencontrées
+ - Aucun type "Service Account" dans la liste de n8n : utilisation du credent
+ial Google API.
+-- Erreur "No columns found" : onglet et ID du document à renseigner explicit
+ement.
+\ No newline at end of file
++- Erreur "No columns found" : onglet et ID du document à renseigner explicit
+ement.
++
++## Secrets
++clé OpenRouter et JSON dans les credentials n8n, jamais dans le dépôt, rôle 
+du hook pre-commit
+\ No newline at end of file
+[lumiere/openrouter-sheets d9e58fc] docs(securitelumiere): emplacement des secrets et hook pre-commit
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 419 bytes | 419.00 KiB/s, done.
+Total 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+To https://github.com/neguem/veille-cyber-chez-mama-ngo
+   11dc9cb..d9e58fc  lumiere/openrouter-sheets -> lumiere/openrouter-sheets
