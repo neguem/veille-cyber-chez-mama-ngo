@@ -182,3 +182,6 @@ Dans Google Drive : *Nouveau → Importer* `registre/registre-veille-modele.xlsx
 ### Difficultés rencontrées
 - Aucun type "Service Account" dans la liste de n8n : utilisation du credential Google API.
 - Erreur "No columns found" : onglet et ID du document à renseigner explicitement.
+
+## Secrets
+clé OpenRouter et JSON dans les credentials n8n, jamais dans le dépôt, rôle du hook pre-commit
