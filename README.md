@@ -163,3 +163,22 @@ Dans Google Drive : *Nouveau → Importer* `registre/registre-veille-modele.xlsx
 - Le code des nœuds Code (normalisation, KEV, lecture de la réponse IA, règle, export, page Notion) a été exécuté hors de n8n sur les flux réels du jour : 147 éléments récents et uniques, 14 retenus par le préfiltre ; 15 tests de cas limites réussis (réponse IA illisible, tentative d'injection, modèle indisponible, fichier non conforme).
 - Le crochet pre-commit a été testé : il bloque une fausse clé OpenRouter, un faux jeton Telegram et un fichier `.env`.
 - **Non vérifié** : l'import et l'exécution des workflows dans n8n lui-même, et les connexions aux services (à faire à l'étape 2, avec vos comptes).
+
+## Configuration des connexions (Google Sheets et OpenRouter)
+
+### OpenRouter
+1. Compte créé sur openrouter.ai, clé générée (Keys → Create Key, nom `veille-n8n`).
+2. Modèle principal : Nemotron 3 Nano Omni (free). Secours : Flint 1.1 (free).
+3. La clé est stockée dans le credential n8n `OpenRouter - veille`, jamais dans le dépôt.
+4. Règle : modèle gratuit, donc uniquement des contenus publics envoyés au modèle.
+
+### Google Sheets
+1. Projet Google Cloud `veille-cyber-mama-ngo`, API Google Sheets activée.
+2. Compte de service `n8n-veille`, clé JSON téléchargée (jamais commitée).
+3. Registre importé depuis `registre/registre-veille-modele.xlsx`, partagé en Éditeur avec le compte de service.
+4. Credential n8n de type Google (compte de service), nœud en mode Document "By ID".
+5. Test validé : une ligne ajoutée depuis n8n est apparue dans le registre.
+
+### Difficultés rencontrées
+- Aucun type "Service Account" dans la liste de n8n : utilisation du credential Google API.
+- Erreur "No columns found" : onglet et ID du document à renseigner explicitement.
