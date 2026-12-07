@@ -119,6 +119,8 @@ Dans Google Drive : *Nouveau → Importer* `registre/registre-veille-modele.xlsx
 
 **Avant chaque commit** : `git diff --staged` pour relire ce qui part. Le crochet `.githooks/pre-commit` bloque aussi les clés OpenRouter, les jetons Telegram, Notion et GitHub, les clés privées et le fichier `.env`.
 
+Pour publier une branche de travail sur GitHub : `git push -u origin HEAD`.
+
 ## 6. Hermes (étape 3)
 
 1. Copier la compétence : `cp -r hermes/skills/brief-veille ~/.hermes/skills/` (garder le dépôt comme source : toute modification se fait dans `hermes/` puis se recopie, et se commite).
